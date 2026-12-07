@@ -14,20 +14,26 @@ Download `diabetes_012_health_indicators_BRFSS2015.csv` and place it next to the
 - Model choice by CV macro-F1, because 83% of rows are "No Diabetes" and accuracy is misleading.
 - Final step: class-weighted decision rule tuned on a validation split, then a Gradio demo app.
 
-## Results (test set, best variety per model by CV macro-F1)
-| Model | Macro-F1 | Prediabetes recall | Diabetes recall |
-| --- | --- | --- | --- |
-| LinearSVC | 0.449 | 0.003 | 0.475 |
-| Random Forest | 0.444 | 0.058 | 0.696 |
-| Decision Tree | 0.440 | 0.000 | 0.445 |
-| LightGBM | 0.432 | 0.151 | 0.685 |
-| XGBoost | 0.429 | 0.000 | 0.303 |
-| Logistic Regression | 0.426 | 0.302 | 0.593 |
+## Results (test set, after class-weight tuning on a validation split)
+| Model | Val macro-F1 | Test macro-F1 | Prediabetes recall | Diabetes recall |
+| --- | --- | --- | --- | --- |
+| **LightGBM (selected)** | 0.458 | 0.465 | 0.077 | 0.542 |
+| XGBoost | 0.458 | 0.466 | 0.048 | 0.495 |
+| Random Forest | 0.455 | 0.459 | 0.042 | 0.485 |
+| Decision Tree | 0.454 | 0.461 | 0.046 | 0.536 |
+| LinearSVC (calibrated) | 0.452 | 0.460 | 0.067 | 0.479 |
+| Logistic Regression | 0.452 | 0.460 | 0.039 | 0.519 |
 
-Per-variety results are in `results/*_varieties.csv`.
+All six models land within about 0.007 macro-F1 of each other, so the differences between them are small.
+Per-variety results before this step are in results/*_varieties.csv.
+
+## Final model
+**LightGBM** with a class-weighted decision rule (weights No/Pre/Diab = 1 / 17.62 / 2.76), selected on
+validation macro-F1 (tied with XGBoost at 0.458). Test: accuracy 0.777, macro-F1 0.465,
+Diabetes recall 0.54, Prediabetes recall 0.08 (precision 0.05).
 
 ## Limitations
-- Prediabetes is only 2% of the data; its precision stays between 0.03 and 0.11 for every model.
+- Prediabetes is only 2% of the data; even after class-weight tuning its precision is about 0.05 for every model.
 - Survey answers only; no lab values (HbA1c, glucose).
 - Educational project, **not** a medical diagnosis tool.
 
